@@ -1,0 +1,42 @@
+# Backup pair definitions shared by onedrive_backup.sh and onedrive_restore.sh.
+# src: original location on your Mac
+# dst: backup location inside OneDrive
+# exclude: (optional) list of rsync --exclude patterns for this pair
+#
+# $HOME is expanded at runtime by the shell scripts.
+# Patterns follow rsync rules: trailing / means directory-only match,
+# leading / means relative to the src root, * matches within one level.
+
+pairs:
+  - src: "$HOME/projects"
+    dst: "$HOME/OneDriveNissan/Backups/Projects"
+    exclude:
+      - "*.dSYM/"
+      - "*.tmbundle/"
+      - "*.xcodeproj/"
+      - "*.framework/"
+      - "*.sdk/"
+      - "*/node_modules/"
+      - "*/__pycache__/"
+      - "*/.venv/"
+      - "*/.tox/"
+      - "*/build/"
+      - "*/dist/"
+      - "*/devel/"
+      - "*/install/"
+      - "*/envs/"
+      - "/one_drive_backup/"
+
+  - src: "$HOME/Virtual Machines.localized"
+    dst: "$HOME/OneDriveNissan/Backups/VirtualMachines"
+
+# venvs and micromamba are NOT rsynced directly — their directories contain
+# .framework bundles and binaries that cause FileProvider deadlocks.
+# Instead, onedrive_backup.sh exports environment specs (see _export_env_specs).
+# Restore with: pip install -r <venv>/requirements.txt
+#               micromamba create --name <env> --file <env>/environment.yml
+env_exports:
+  venvs_dir: "$HOME/venvs"
+  venvs_dst: "$HOME/OneDriveNissan/Backups/venvs-specs"
+  micromamba_dir: "$HOME/micromamba/envs"
+  micromamba_dst: "$HOME/OneDriveNissan/Backups/micromamba-specs"
