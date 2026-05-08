@@ -212,15 +212,15 @@ if [[ -n "$VENVS_DIR" && -d "$VENVS_DIR" && -n "$VENVS_DST" ]]; then
   for venv_dir in "$VENVS_DIR"/*/; do
     venv_name="${venv_dir%/}"
     venv_name="${venv_name##*/}"
-    pip_bin="$venv_dir/bin/pip"
+    python_bin="$venv_dir/bin/python"
     out_file="$VENVS_DST_REAL/${venv_name}.requirements.txt"
 
-    if [[ -x "$pip_bin" ]]; then
-      "$pip_bin" freeze > "$out_file" 2>> "$LOGDIR/error.log" \
+    if [[ -x "$python_bin" ]]; then
+      "$python_bin" -m pip freeze --quiet > "$out_file" 2>> "$LOGDIR/run.log" \
         && echo "$(date '+%F %T') INFO: exported $venv_name -> ${venv_name}.requirements.txt" >> "$LOGDIR/run.log" \
         || echo "$(date '+%F %T') WARN: pip freeze failed for $venv_name" >> "$LOGDIR/run.log"
     else
-      echo "$(date '+%F %T') WARN: no pip found in $venv_name, skipping" >> "$LOGDIR/run.log"
+      echo "$(date '+%F %T') WARN: no python found in $venv_name, skipping" >> "$LOGDIR/run.log"
     fi
   done
 fi
